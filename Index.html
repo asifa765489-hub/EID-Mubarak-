@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eid Mubarak</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+  <style>
+    * {margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+    body {
+      height:100vh; display:flex; justify-content:center; align-items:center;
+      background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+      color:white; overflow:hidden; position: relative;
+    }
+
+    .card {
+      z-index: 10; text-align:center; padding:40px; border-radius:20px;
+      background:rgba(255,255,255,0.1); backdrop-filter:blur(10px);
+      box-shadow:0 8px 32px rgba(0,0,0,0.3);
+      animation:fadeIn 2s ease; border: 1px solid rgba(255,255,255,0.1);
+      max-width: 90%;
+    }
+
+    h1 {font-size:2.5rem; margin-bottom:15px; color:#ffd700; text-shadow: 0 0 10px rgba(255,215,0,0.5);}
+    p {font-size:1.1rem; opacity:0.9; margin-bottom:20px; line-height: 1.5;}
+
+    button {
+      padding:12px 25px; border:none; border-radius:10px;
+      background:#ffd700; color:black; font-weight:600; cursor:pointer;
+      transition: transform 0.2s;
+    }
+    button:active { transform: scale(0.95); }
+
+    .moon {
+      position:absolute; top:40px; right:40px; width:80px; height:80px;
+      background: transparent;
+      border-radius:50%;
+      box-shadow: 15px 10px 0 0 #ffd700; /* Proper Crescent */
+      transform: rotate(-15deg);
+    }
+
+    canvas {position:absolute; top:0; left:0; pointer-events: none;}
+
+    @keyframes fadeIn {
+      from{opacity:0; transform:translateY(30px);} 
+      to{opacity:1; transform:translateY(0);} 
+    }
+  </style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="moon"></div>
+
+<div class="card">
+  <h1 id="title">Eid Mubarak 🌙</h1>
+  <p id="msg">May this Eid bring joy, peace, and prosperity to you and your family.</p>
+  <button onclick="shareLink()">Copy & Share Link</button>
+</div>
+
+<audio id="music" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// HANDLING NAME FROM URL
+const params = new URLSearchParams(window.location.search);
+const userName = params.get('name');
+if(userName){
+  document.getElementById('msg').innerHTML = `Eid Mubarak, <strong>${userName}</strong>! 🎉<br>May this Eid bring joy, peace, and prosperity to you and your family.`;
+}
+
+// SHARE & AUDIO UNLOCK
+function shareLink(){
+  const music = document.getElementById('music');
+  music.play().catch(() => { /* Handle browser block */ });
+
+  const url = window.location.href;
+  navigator.clipboard.writeText(url).then(() => {
+      alert("Link copied! Now send it to your friends.");
+  });
+}
+
+// STARFIELD / CONFETTI
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+let pieces = [];
+for(let i=0; i<150; i++){
+  pieces.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    size: Math.random() * 3 + 1,
+    speed: Math.random() * 1 + 0.5,
+    opacity: Math.random()
+  });
+}
+
+function update(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pieces.forEach(p => {
+    ctx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    
+    p.y += p.speed;
+    if(p.y > canvas.height) p.y = -10;
+  });
+  requestAnimationFrame(update);
+}
+update();
+</script>
+</body>
+</html>
